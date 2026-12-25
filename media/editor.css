@@ -1,0 +1,793 @@
+/*
+	All colors come from the VS Code theme (--vscode-* variables), so the editor
+	follows light, dark and high contrast themes. Do not add fixed colors here.
+	Theme color reference: https://code.visualstudio.com/api/references/theme-color
+*/
+
+:root {
+	--bg: var(--vscode-editor-background);
+	--fg: var(--vscode-editor-foreground);
+	--widget-bg: var(--vscode-editorWidget-background);
+	--widget-fg: var(--vscode-editorWidget-foreground, var(--vscode-foreground));
+	--widget-border: var(--vscode-editorWidget-border, var(--vscode-widget-border, transparent));
+	--widget-shadow: 0 0 8px 2px var(--vscode-widget-shadow, transparent);
+	--muted: var(--vscode-descriptionForeground);
+	--focus: var(--vscode-focusBorder);
+	--hover: var(--vscode-toolbar-hoverBackground);
+	/* High contrast themes show hover with a dashed outline, not a background */
+	--hover-outline: var(--vscode-toolbar-hoverOutline, var(--vscode-contrastActiveBorder, transparent));
+	--grid-minor: color-mix(in srgb, var(--fg) 4%, transparent);
+	--grid-major: color-mix(in srgb, var(--fg) 9%, transparent);
+	--line: color-mix(in srgb, var(--fg) 65%, transparent);
+	--line-hover: var(--focus);
+
+	/* Node categories */
+	--Composite: var(--vscode-charts-purple);
+	--Decorator: var(--vscode-charts-green);
+	--Leaf: var(--vscode-charts-blue);
+	--Root: var(--vscode-charts-red);
+	--Dynamic: var(--vscode-charts-yellow);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg);
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size, 13px);
+	user-select: none;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+:focus {
+	outline: none;
+}
+
+:focus-visible {
+	outline: 1px solid var(--focus);
+	outline-offset: -1px;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+/* Only for screen readers */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+h2,
+h3,
+h4,
+h5,
+dl,
+dd {
+	margin: 0;
+}
+
+.close:hover:not(:focus-visible),
+.tool:hover:not(:focus-visible),
+.button:hover:not(:focus-visible) {
+	outline: 1px dashed var(--hover-outline);
+	outline-offset: -1px;
+}
+
+/* The system setting, or the VS Code setting "workbench.reduceMotion" (class from the extension) */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+.reduce-motion *,
+.reduce-motion ::before,
+.reduce-motion ::after {
+	transition: none !important;
+	animation: none !important;
+}
+
+[data-category="Composite"] {
+	--category: var(--Composite);
+}
+
+[data-category="Decorator"] {
+	--category: var(--Decorator);
+}
+
+[data-category="Leaf"] {
+	--category: var(--Leaf);
+}
+
+[data-category="Root"] {
+	--category: var(--Root);
+}
+
+[data-category="Dynamic"] {
+	--category: var(--Dynamic);
+}
+
+/* Primary and secondary buttons, as in VS Code dialogs */
+
+.button {
+	height: 26px;
+	padding: 0 12px;
+	border: 1px solid var(--vscode-button-border, transparent);
+	border-radius: 2px;
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+}
+
+.button:hover {
+	background: var(--vscode-button-hoverBackground);
+}
+
+.button:focus-visible {
+	outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- Workspace */
+
+#viewport {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background-color: var(--bg);
+	cursor: default;
+}
+
+#grid {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.grid-minor {
+	fill: var(--grid-minor);
+}
+
+.grid-major {
+	fill: var(--grid-major);
+}
+
+#viewport.panning {
+	cursor: grabbing;
+}
+
+#world {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+}
+
+#lines {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+
+#nodes {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+}
+
+/* ---------------------------------------------------------------- Lines */
+
+.line-hit {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 18;
+	pointer-events: stroke;
+}
+
+.line-stroke {
+	fill: none;
+	stroke: var(--line);
+	stroke-width: 3;
+	stroke-linecap: round;
+	pointer-events: none;
+}
+
+.line-arrow {
+	fill: var(--line);
+	pointer-events: none;
+}
+
+.line:hover .line-stroke {
+	stroke: var(--line-hover);
+}
+
+.line:hover .line-arrow {
+	fill: var(--line-hover);
+}
+
+/* ---------------------------------------------------------------- Nodes */
+
+.node {
+	position: absolute;
+	z-index: 1;
+	width: 220px;
+	border-radius: 4px;
+	color: var(--widget-fg);
+}
+
+.node:focus-visible {
+	outline: 1px solid var(--focus);
+	outline-offset: 2px;
+}
+
+/* The selected node (click, or keyboard focus) */
+.node.selected {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.node-bg {
+	position: absolute;
+	inset: 0;
+	border: 1px solid var(--widget-border);
+	border-top: 3px solid var(--category);
+	border-radius: 4px;
+	background: var(--widget-bg);
+	box-shadow: var(--widget-shadow);
+}
+
+/* The graph can not show the contents of these nodes */
+.node[data-category="Dynamic"] .node-bg {
+	border-style: dashed;
+}
+
+.codicon[class*="codicon-"] {
+	display: block;
+}
+
+/*
+	Rows use min-height, not height, so text with more line height or letter spacing
+	makes the node taller and is not cut off (WCAG 1.4.12)
+*/
+.header {
+	position: relative;
+	min-height: 42px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 3px 10px 0 8px;
+}
+
+.header-icon {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	padding: 5px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--category) 18%, transparent);
+	color: var(--category);
+}
+
+.titles {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.title {
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.type {
+	font-size: 11px;
+	color: var(--muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* One grid for all rows, so the labels share a column and the fields line up */
+.params {
+	position: relative;
+	padding: 0 10px 8px;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 8px;
+}
+
+.param {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+	align-items: center;
+	min-height: 24px;
+}
+
+.param-key {
+	flex: none;
+	min-width: 40px;
+	font-size: 12px;
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+.param-value {
+	min-width: 0;
+	min-height: 22px;
+	padding: 1px 6px;
+	border: 1px solid var(--vscode-input-border, transparent);
+	border-radius: 2px;
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.param-link {
+	font: inherit;
+	color: var(--vscode-textLink-foreground);
+	cursor: pointer;
+}
+
+.param-link:hover {
+	color: var(--vscode-textLink-activeForeground);
+	text-decoration: underline;
+}
+
+/* The comment at the end of the line in the source */
+.node-comment {
+	position: relative;
+	display: flex;
+	gap: 6px;
+	padding: 0 10px 8px;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+
+.node-comment .codicon {
+	flex: none;
+}
+
+.port {
+	position: absolute;
+	left: 50%;
+	width: 16px;
+	height: 16px;
+	margin-left: -8px;
+	border-radius: 50%;
+	background: var(--vscode-button-background);
+	border: 3px solid var(--bg);
+	box-shadow: 0 0 0 1px var(--widget-border);
+	z-index: 2;
+}
+
+.input-port {
+	top: -8px;
+}
+
+.output-port {
+	bottom: -8px;
+}
+
+/* ---------------------------------------------------------------- Toolbar */
+
+#toolbar {
+	position: absolute;
+	left: 8px;
+	top: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	z-index: 10;
+}
+
+/*
+	Some themes give the button colors transparency, or do not set them (high
+	contrast). The button color is thus a layer on an opaque base, so the grid
+	and the nodes do not show through the button.
+*/
+.tool {
+	--tool-color: var(--vscode-button-secondaryBackground, transparent);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 0 8px 0 6px;
+	border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent));
+	border-radius: 2px;
+	background-color: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+	background-image: linear-gradient(var(--tool-color), var(--tool-color));
+	color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+	box-shadow: var(--widget-shadow);
+}
+
+.tool:hover {
+	--tool-color: var(--vscode-button-secondaryHoverBackground, var(--hover));
+}
+
+.tool.icon-only {
+	width: 24px;
+	padding: 0;
+	justify-content: center;
+}
+
+/* The zoom level also has an opaque background, so it stays readable over nodes */
+#zoom-text {
+	min-width: 32px;
+	padding: 2px 6px;
+	border-radius: 2px;
+	background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+	color: var(--muted);
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+/* A problem of the full file, for example a syntax error */
+#graph-problem {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	padding: 2px 8px;
+	border: 1px solid var(--vscode-inputValidation-errorBorder, var(--vscode-errorForeground));
+	border-radius: 2px;
+	background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+	color: var(--widget-fg);
+}
+
+#graph-problem .codicon {
+	color: var(--vscode-editorError-foreground, var(--vscode-errorForeground));
+}
+
+/* ---------------------------------------------------------------- Problems */
+
+.node.problem-info .problem-icon {
+	color: var(--vscode-editorInfo-foreground);
+}
+
+.problem-icon {
+	flex: none;
+	margin-left: auto;
+	cursor: help;
+}
+
+.node.problem-warning .problem-icon {
+	color: var(--vscode-editorWarning-foreground);
+}
+
+.node.problem-error .problem-icon {
+	color: var(--vscode-editorError-foreground, var(--vscode-errorForeground));
+}
+
+.node.problem-warning .node-bg {
+	box-shadow: 0 0 0 1px var(--vscode-editorWarning-foreground), var(--widget-shadow);
+}
+
+.node.problem-error .node-bg {
+	box-shadow: 0 0 0 1px var(--vscode-editorError-foreground, var(--vscode-errorForeground)), var(--widget-shadow);
+}
+
+/* ---------------------------------------------------------------- Popups */
+
+.popup {
+	position: absolute;
+	z-index: 30;
+	border: 1px solid var(--widget-border);
+	border-radius: 6px;
+	background: var(--widget-bg);
+	color: var(--widget-fg);
+	box-shadow: var(--widget-shadow);
+}
+
+.close {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	padding: 3px;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--vscode-icon-foreground);
+}
+
+.close:hover {
+	background: var(--hover);
+}
+
+#help {
+	left: 50%;
+	top: 40px;
+	bottom: 40px;
+	width: min(380px, calc(100% - 32px));
+	transform: translateX(-50%);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.help-header {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px;
+	border-bottom: 1px solid var(--vscode-widget-border, var(--widget-border));
+}
+
+.help-logo {
+	flex: none;
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--vscode-textLink-foreground) 18%, transparent);
+	color: var(--vscode-textLink-foreground);
+}
+
+.help-logo .codicon {
+	font-size: 20px;
+}
+
+.help-titles {
+	flex: 1;
+}
+
+.help-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.help-version {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.help-section-title {
+	padding: 10px 12px 4px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* A line above the Nodes heading, as wide as the lines between the groups */
+#help-binds + .help-section-title {
+	margin: 6px 12px 0;
+	padding-inline: 0;
+	padding-top: 14px;
+	border-top: 1px solid var(--vscode-widget-border, var(--widget-border));
+}
+
+#help-content {
+	flex: 1;
+	overflow-y: auto;
+}
+
+#help-binds {
+	padding: 0 12px 8px;
+}
+
+.bind {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 26px;
+}
+
+/* Looks like the keybinding labels of VS Code */
+.bind-key {
+	display: inline-block;
+	min-width: 22px;
+	font-family: inherit;
+	padding: 1px 5px;
+	border: 1px solid var(--vscode-keybindingLabel-border, transparent);
+	border-bottom-color: var(--vscode-keybindingLabel-bottomBorder, transparent);
+	border-radius: 3px;
+	background: var(--vscode-keybindingLabel-background);
+	color: var(--vscode-keybindingLabel-foreground);
+	box-shadow: inset 0 -1px 0 var(--vscode-widget-shadow, transparent);
+	font-size: 11px;
+	text-align: center;
+}
+
+/* The note has paragraphs and lists with line breaks */
+.bind-note {
+	margin-top: 6px;
+	white-space: pre-line;
+	font-size: 12px;
+	color: var(--muted);
+	user-select: text;
+}
+
+#help-blocks {
+	padding: 0 12px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.help-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* A line between the groups */
+.help-group + .help-group {
+	padding-top: 14px;
+	border-top: 1px solid var(--vscode-widget-border, var(--widget-border));
+}
+
+.help-group-title {
+	font-size: inherit;
+	font-weight: 700;
+	color: var(--category);
+}
+
+.help-group-text {
+	font-size: 12px;
+	color: var(--muted);
+	user-select: text;
+}
+
+.help-block {
+	padding: 8px 10px;
+	border-left: 3px solid var(--category);
+	border-radius: 2px;
+	background: var(--vscode-textBlockQuote-background, transparent);
+}
+
+.help-block-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 4px;
+	font-size: inherit;
+	font-weight: 600;
+}
+
+/* The same icon and color as on the node and in Add Node */
+.help-block-icon {
+	flex: none;
+	color: var(--category);
+}
+
+/* Descriptions can contain line breaks */
+.help-block-text {
+	white-space: pre-line;
+	font-size: 12px;
+	color: var(--muted);
+	user-select: text;
+}
+
+#error {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	max-width: 480px;
+	padding: 16px;
+	border: 1px solid var(--widget-border);
+	border-radius: 6px;
+	background: var(--widget-bg);
+	color: var(--widget-fg);
+	box-shadow: var(--widget-shadow);
+	z-index: 40;
+	text-align: center;
+}
+
+#error-text {
+	margin-bottom: 12px;
+	user-select: text;
+}
+
+/* Looks like the hovers of VS Code */
+#tooltip {
+	position: absolute;
+	z-index: 60;
+	max-width: min(300px, calc(100% - 8px));
+	padding: 4px 8px;
+	border: 1px solid var(--vscode-editorHoverWidget-border, var(--widget-border));
+	border-radius: 3px;
+	background: var(--vscode-editorHoverWidget-background, var(--widget-bg));
+	color: var(--vscode-editorHoverWidget-foreground, var(--widget-fg));
+	box-shadow: var(--widget-shadow);
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: pre-line;
+	user-select: text;
+}
+
+/*
+	Windows high contrast mode (forced colors). The browser replaces most colors with system colors.
+	These rules keep the canvas readable: no grid, and lines, ports and borders in system colors.
+*/
+@media (forced-colors: active) {
+	#grid {
+		display: none;
+	}
+
+	.node-bg,
+	.popup,
+	.tool,
+	#tooltip {
+		border: 1px solid CanvasText;
+	}
+
+	.node[data-category="Dynamic"] .node-bg {
+		border-style: dashed;
+	}
+
+	.line-stroke {
+		stroke: CanvasText;
+	}
+
+	.line-arrow {
+		fill: CanvasText;
+	}
+
+	.line:hover .line-stroke {
+		stroke: Highlight;
+	}
+
+	.line:hover .line-arrow {
+		fill: Highlight;
+	}
+
+	.port {
+		forced-color-adjust: none;
+		background: ButtonText;
+		border-color: Canvas;
+	}
+
+	.node:focus-visible,
+	:focus-visible {
+		outline-color: Highlight;
+	}
+
+	.close:hover,
+	.tool:hover {
+		outline: 1px solid Highlight;
+	}
+}

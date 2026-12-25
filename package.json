@@ -1,0 +1,254 @@
+{
+	"name": "isauthorized-graph",
+	"displayName": "IsAuthorized Graph",
+	"description": "Shows IsAuthorized permissions as a graph.",
+	"version": "0.1.0",
+	"publisher": "devsparkle",
+	"license": "GPL-3.0-only",
+	"engines": {
+		"vscode": "^1.85.0"
+	},
+	"categories": [
+		"Visualization",
+		"Other"
+	],
+	"keywords": [
+		"IsAuthorized",
+		"permissions",
+		"roblox",
+		"luau",
+		"typescript"
+	],
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./extension.js",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/devSparkle/IsAuthorized-graph.git"
+	},
+	"scripts": {
+		"test": "bun test",
+		"package": "bun install --frozen-lockfile && bunx @vscode/vsce package"
+	},
+	"dependencies": {
+		"@babel/parser": "^7.28.0",
+		"@vscode/codicons": "0.0.46-24"
+	},
+	"contributes": {
+		"customEditors": [
+			{
+				"viewType": "isauthorizedGraph.editor",
+				"displayName": "IsAuthorized Graph",
+				"selector": [
+					{
+						"filenamePattern": "*.luau"
+					},
+					{
+						"filenamePattern": "*.lua"
+					},
+					{
+						"filenamePattern": "*.js"
+					},
+					{
+						"filenamePattern": "*.mjs"
+					},
+					{
+						"filenamePattern": "*.cjs"
+					},
+					{
+						"filenamePattern": "*.jsx"
+					},
+					{
+						"filenamePattern": "*.ts"
+					},
+					{
+						"filenamePattern": "*.mts"
+					},
+					{
+						"filenamePattern": "*.cts"
+					},
+					{
+						"filenamePattern": "*.tsx"
+					}
+				],
+				"priority": "option"
+			}
+		],
+		"commands": [
+			{
+				"command": "isauthorizedGraph.open",
+				"title": "Open Permission Graph",
+				"category": "IsAuthorized Graph",
+				"icon": "$(type-hierarchy)"
+			},
+			{
+				"command": "isauthorizedGraph.openToSide",
+				"title": "Open Permission Graph to the Side",
+				"category": "IsAuthorized Graph",
+				"icon": "$(type-hierarchy)"
+			},
+			{
+				"command": "isauthorizedGraph.openAsText",
+				"title": "Open as Text",
+				"category": "IsAuthorized Graph",
+				"icon": "$(go-to-file)"
+			},
+			{
+				"command": "isauthorizedGraph.goToSource",
+				"title": "Go to Source",
+				"category": "IsAuthorized Graph"
+			},
+			{
+				"command": "isauthorizedGraph.openReference",
+				"title": "Open Permission File",
+				"category": "IsAuthorized Graph"
+			},
+			{
+				"command": "isauthorizedGraph.zoomIn",
+				"title": "Zoom In",
+				"category": "IsAuthorized Graph"
+			},
+			{
+				"command": "isauthorizedGraph.zoomOut",
+				"title": "Zoom Out",
+				"category": "IsAuthorized Graph"
+			},
+			{
+				"command": "isauthorizedGraph.fitGraph",
+				"title": "Show the Full Graph",
+				"category": "IsAuthorized Graph"
+			},
+			{
+				"command": "isauthorizedGraph.showHelp",
+				"title": "Show Help",
+				"category": "IsAuthorized Graph"
+			}
+		],
+		"menus": {
+			"explorer/context": [
+				{
+					"command": "isauthorizedGraph.open",
+					"when": "!explorerResourceIsFolder && resourceExtname =~ /^\\.(luau|lua|js|mjs|cjs|jsx|ts|mts|cts|tsx)$/",
+					"group": "navigation@11"
+				}
+			],
+			"editor/title": [
+				{
+					"command": "isauthorizedGraph.openToSide",
+					"alt": "isauthorizedGraph.open",
+					"when": "isauthorizedGraph.hasPermissions && !activeCustomEditorId",
+					"group": "navigation"
+				},
+				{
+					"command": "isauthorizedGraph.openAsText",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor",
+					"group": "navigation"
+				}
+			],
+			"webview/context": [
+				{
+					"command": "isauthorizedGraph.goToSource",
+					"when": "webviewId == 'isauthorizedGraph.editor' && webviewSection == 'node'",
+					"group": "1_open@1"
+				},
+				{
+					"command": "isauthorizedGraph.openReference",
+					"when": "webviewId == 'isauthorizedGraph.editor' && webviewSection == 'node' && isauthorizedHasReference",
+					"group": "1_open@2"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "isauthorizedGraph.open",
+					"when": "resourceExtname =~ /^\\.(luau|lua|js|mjs|cjs|jsx|ts|mts|cts|tsx)$/"
+				},
+				{
+					"command": "isauthorizedGraph.openToSide",
+					"when": "resourceExtname =~ /^\\.(luau|lua|js|mjs|cjs|jsx|ts|mts|cts|tsx)$/"
+				},
+				{
+					"command": "isauthorizedGraph.openAsText",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.goToSource",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.openReference",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.zoomIn",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.zoomOut",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.fitGraph",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				},
+				{
+					"command": "isauthorizedGraph.showHelp",
+					"when": "activeCustomEditorId == isauthorizedGraph.editor"
+				}
+			]
+		},
+		"configuration": {
+			"title": "IsAuthorized Graph",
+			"properties": {
+				"isauthorizedGraph.functionNames": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"scope": "resource",
+					"markdownDescription": "Names of functions that get a permission as their first argument. The graph always finds the functions of the IsAuthorized libraries."
+				},
+				"isauthorizedGraph.openSourceBeside": {
+					"type": "boolean",
+					"default": true,
+					"description": "Go to Source opens the text next to the graph."
+				},
+				"isauthorizedGraph.mouseWheel": {
+					"type": "string",
+					"enum": [
+						"pan",
+						"zoom"
+					],
+					"default": "pan",
+					"enumDescriptions": [
+						"Scroll pans the canvas. Ctrl+scroll or a trackpad pinch zooms.",
+						"Scroll zooms the canvas. Drag to pan."
+					],
+					"description": "What the mouse wheel and trackpad scroll do in the graph."
+				},
+				"isauthorizedGraph.keybinds": {
+					"type": "object",
+					"default": {
+						"GoToSource": "K",
+						"OpenFile": "O",
+						"Help": "H"
+					},
+					"properties": {
+						"GoToSource": {
+							"type": "string"
+						},
+						"OpenFile": {
+							"type": "string"
+						},
+						"Help": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"markdownDescription": "The keys of the graph actions. Use `Space` for the space bar. An empty value turns the key off."
+				}
+			}
+		}
+	}
+}

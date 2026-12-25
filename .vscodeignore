@@ -1,0 +1,20 @@
+.vscode/**
+.git/**
+.github/**
+.gitattributes
+.gitignore
+examples/**
+test/**
+**/*.vsix
+bun.lock
+# Only the font and CSS of codicons, and the parser of Babel, are necessary at run time
+node_modules/@vscode/codicons/**
+!node_modules/@vscode/codicons/dist/codicon.css
+!node_modules/@vscode/codicons/dist/codicon.ttf
+!node_modules/@vscode/codicons/LICENSE
+!node_modules/@vscode/codicons/LICENSE-CODE
+node_modules/@babel/**
+!node_modules/@babel/parser/package.json
+!node_modules/@babel/parser/LICENSE
+!node_modules/@babel/parser/lib/index.js
+node_modules/.bin/**
