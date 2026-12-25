@@ -32,7 +32,7 @@
 		"package": "bun install --frozen-lockfile && bunx @vscode/vsce package"
 	},
 	"dependencies": {
-		"@babel/parser": "^7.28.0",
+		"@babel/parser": "^8.1.9",
 		"@vscode/codicons": "0.0.46-24"
 	},
 	"contributes": {
